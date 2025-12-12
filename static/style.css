@@ -1,0 +1,130 @@
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f2f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.chat-container {
+    width: 450px;
+    height: 80vh;
+    background: #fff;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.header {
+    background: #0d6efd;
+    color: white;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.header img { width: 40px; border-radius: 50%; border: 2px solid #fff; }
+.header h3 { margin: 0; font-size: 1.1rem; }
+
+.chat-box {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: #f9f9f9;
+}
+
+.message { display: flex; margin-bottom: 15px; }
+.message.user { justify-content: flex-end; }
+.message.bot { justify-content: flex-start; }
+
+.message .content {
+    max-width: 80%;
+    padding: 10px 15px;
+    border-radius: 15px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.message.user .content {
+    background: #0d6efd;
+    color: white;
+    border-bottom-right-radius: 2px;
+}
+
+.message.bot .content {
+    background: #e4e6eb;
+    color: black;
+    border-bottom-left-radius: 2px;
+}
+.input-area {
+    padding: 15px;
+    background: white;
+    border-top: 1px solid #eee;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+input {
+    flex: 1;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    border-radius: 25px;
+    outline: none;
+    font-size: 1rem;
+    transition: 0.3s;
+}
+input:focus { border-color: #0d6efd; }
+
+/* Buttons */
+button {
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.send-btn {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: #0d6efd;
+    color: white;
+    font-size: 1.2rem;
+}
+.send-btn:hover { background: #0b5ed7; transform: scale(1.05); }
+
+/* Mic Button Styles */
+.mic-btn {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background: #f1f3f5;
+    color: #0d6efd;
+    font-size: 1.2rem;
+}
+
+.mic-btn:hover { background: #e2e6ea; }
+
+/* Hiệu ứng khi đang ghi âm */
+.mic-btn.recording {
+    background: #dc3545;
+    color: white;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+}
+
+/* Link Markdown */
+.content a { color: #0d6efd; text-decoration: none; font-weight: bold; }
+.content a:hover { text-decoration: underline; }

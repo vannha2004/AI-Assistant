@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HaUI Chatbot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="header">
+            <img src="D:\HaUI\AI-Festival-2025\AI-Assistant\source\templates\haui_logo.png" alt="Logo">
+            <h3>Hỗ trợ sinh viên HaUI</h3>
+        </div>
+        
+        <div class="chat-box" id="chat-box">
+            <div class="message bot">
+                <div class="content">Xin chào! Mình là AI của HaUI. Bạn cần giúp gì không?</div>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <button id="mic-btn" class="mic-btn" onmousedown="startRecording()" onmouseup="stopRecording()" onmouseleave="stopRecording()">
+                <i class="fas fa-microphone"></i>
+            </button>
+            
+            <input type="text" id="user-input" placeholder="Nhập câu hỏi..." onkeypress="handleEnter(event)">
+            
+            <button id="send-btn" class="send-btn" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
