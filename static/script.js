@@ -2,10 +2,96 @@ const chatBox = document.getElementById('chat-box');
 const userInput = document.getElementById('user-input');
 const micBtn = document.getElementById('mic-btn');
 
-// --- SỬA LỖI: KHAI BÁO BIẾN TOÀN CỤC TẠI ĐÂY ---
 let isRecording = false;  // Biến kiểm tra trạng thái ghi âm
 let mediaRecorder = null; // Biến lưu đối tượng ghi âm
 let audioChunks = [];     // Biến lưu dữ liệu âm thanh
+let mode = 'chat';
+
+async function recordAudio(apiEndpoint) {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        
+        mediaRecorder.onstop = async () => {
+            const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+            sendToAPI(audioBlob, apiEndpoint); // Gửi tới API tương ứng
+            
+            // Dọn dẹp stream
+            stream.getTracks().forEach(track => track.stop());
+        };
+
+        mediaRecorder.start();
+        userInput.placeholder = (mode === 'enroll') ? "Đang lấy mẫu giọng..." : "Đang nghe...";
+        userInput.disabled = true;
+
+    } catch (err) {
+        console.error(err);
+        alert("Lỗi Micro!");
+    }
+}
+
+function stopAudio() {
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+    }
+}
+
+// --- GỬI DỮ LIỆU LÊN SERVER ---
+async function sendToAPI(blob, endpoint) {
+    const formData = new FormData();
+    formData.append("audio", blob);
+
+    try {
+        const res = await fetch(endpoint, { method: "POST", body: formData });
+        const data = await res.json();
+
+        if (endpoint === '/enroll') {
+            alert(data.text); // Thông báo kết quả đăng ký
+        } else {
+            // Logic cho STT
+            if (data.status === 'success') {
+                userInput.value = data.text;
+                sendMessage(); 
+            } else {
+                alert(data.text); // Lỗi xác thực hoặc lỗi STT
+            }
+        }
+    } catch (e) {
+        console.error(e);
+    } finally {
+        userInput.disabled = false;
+        userInput.placeholder = "Nhập câu hỏi...";
+    }
+}
+
+// --- SỰ KIỆN NÚT BẤM ---
+
+// 1. Nút Đăng ký
+function startEnroll() {
+    mode = 'enroll';
+    document.getElementById('enroll-btn').classList.add('recording');
+    recordAudio('/enroll');
+}
+
+function stopEnroll() {
+    stopAudio();
+    document.getElementById('enroll-btn').classList.remove('recording');
+}
+
+// 2. Nút Chat STT
+function startRecording() {
+    mode = 'chat';
+    document.getElementById('mic-btn').classList.add('recording');
+    recordAudio('/stt');
+}
+
+function stopRecording() {
+    stopAudio();
+    document.getElementById('mic-btn').classList.remove('recording');
+}
 
 function handleEnter(event) {
     if (event.key === "Enter") {
@@ -90,12 +176,30 @@ async function sendAudioToSTT(audioBlob) {
     }
 }
 
-// --- HÀM XỬ LÝ GIAO DIỆN CHAT ---
-
+// --- HÀM XỬ LÝ GIAO DIỆN CHAT VỚI AVATAR ---
 function addMessage(text, sender) {
     const msgDiv = document.createElement('div');
     msgDiv.classList.add('message', sender);
     
+    // Tạo avatar
+    const avatarDiv = document.createElement('div');
+    avatarDiv.classList.add('avatar');
+    
+    const avatarInner = document.createElement('div');
+    avatarInner.classList.add('avatar-inner');
+    
+    if (sender === 'bot') {
+        avatarInner.classList.add('bot-avatar');
+        avatarInner.innerHTML = '<i class="fas fa-robot"></i>';
+    } else {
+        avatarInner.classList.add('user-avatar');
+        avatarInner.innerHTML = '<i class="fas fa-user"></i>';
+    }
+    
+    avatarDiv.appendChild(avatarInner);
+    msgDiv.appendChild(avatarDiv);
+    
+    // Tạo nội dung tin nhắn
     const contentDiv = document.createElement('div');
     contentDiv.classList.add('content');
     
@@ -122,8 +226,23 @@ async function sendMessage() {
     // 2. Hiển thị trạng thái đang nhập
     const loadingDiv = document.createElement('div');
     loadingDiv.className = 'message bot';
-    loadingDiv.id = 'loading-msg'; // Thêm ID để dễ xóa
-    loadingDiv.innerHTML = '<div class="content">Doing thinking... 🤔</div>';
+    loadingDiv.id = 'loading-msg';
+    
+    const avatarDiv = document.createElement('div');
+    avatarDiv.classList.add('avatar');
+    
+    const avatarInner = document.createElement('div');
+    avatarInner.classList.add('avatar-inner', 'bot-avatar');
+    avatarInner.innerHTML = '<i class="fas fa-robot"></i>';
+    
+    avatarDiv.appendChild(avatarInner);
+    loadingDiv.appendChild(avatarDiv);
+    
+    const contentDiv = document.createElement('div');
+    contentDiv.classList.add('content');
+    contentDiv.innerHTML = 'Đang suy nghĩ... 🤔';
+    
+    loadingDiv.appendChild(contentDiv);
     chatBox.appendChild(loadingDiv);
     chatBox.scrollTop = chatBox.scrollHeight;
 
@@ -146,6 +265,17 @@ async function sendMessage() {
     } catch (error) {
         const loader = document.getElementById('loading-msg');
         if (loader) loader.remove();
-        addMessage("Lỗi kết nối server!", 'bot');
+        addMessage("Lỗi kết nối server! Vui lòng thử lại.", 'bot');
     }
 }
+
+// Thêm hiệu ứng cho welcome message
+document.addEventListener('DOMContentLoaded', function() {
+    const welcomeMessage = document.querySelector('.welcome-message');
+    if (welcomeMessage) {
+        setTimeout(() => {
+            welcomeMessage.style.opacity = '1';
+            welcomeMessage.style.transform = 'translateY(0)';
+        }, 300);
+    }
+});

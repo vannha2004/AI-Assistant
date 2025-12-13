@@ -1,130 +1,765 @@
+/* =========================================
+   1. GLOBAL RESET & TYPOGRAPHY
+   ========================================= */
+:root {
+    --primary-blue: #0056b3;
+    --primary-light: #e7f1ff;
+    --accent-color: #0d6efd;
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+    --user-color: #3b82f6;
+    --bot-color: #8b5cf6;
+    --bg-page: #f0f4f8;
+    --bg-chat: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --shadow-soft: 0 10px 40px -10px rgba(0,0,0,0.1);
+    --radius-container: 20px;
+    --radius-bubble: 18px;
+    --radius-avatar: 12px;
+    --transition-speed: 0.25s;
+    --glass-bg: rgba(255, 255, 255, 0.95);
+    --glass-border: rgba(255, 255, 255, 0.2);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f0f2f5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    /* --- ENHANCED: BACKGROUND WITH OVERLAY --- */
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    min-height: 100vh;
     margin: 0;
+    color: var(--text-main);
+    overflow-x: hidden;
 }
 
+/* Background overlay with dark tint */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.85)),
+        url('/static/back_2.jpg');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    z-index: -1;
+}
+
+/* Optional: Add a subtle pattern overlay */
+body::after {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(circle at 25px 25px, rgba(255,255,255,0.05) 2%, transparent 2%);
+    background-size: 50px 50px;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* =========================================
+   2. MAIN CONTAINER - Glassmorphism effect
+   ========================================= */
 .chat-container {
-    width: 450px;
-    height: 80vh;
-    background: #fff;
-    border-radius: 15px;
-    box-shadow: 0 5px 25px rgba(0,0,0,0.1);
+    width: 100%;
+    max-width: 800px; /* Slightly wider for better experience */
+    height: 90vh; /* Increased height */
+    background: var(--glass-bg);
+    border-radius: var(--radius-container);
+    box-shadow: 
+        var(--shadow-soft),
+        0 8px 32px rgba(0, 0, 0, 0.2);
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    border: 1px solid var(--glass-border);
+    position: relative;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transform: translateY(0);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
+.chat-container:hover {
+    transform: translateY(-5px);
+    box-shadow: 
+        0 15px 50px -10px rgba(0,0,0,0.2),
+        0 8px 40px rgba(0, 0, 0, 0.25);
+}
+
+/* =========================================
+   3. HEADER (HaUI Branding) - Enhanced
+   ========================================= */
 .header {
-    background: #0d6efd;
-    color: white;
-    padding: 15px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 248, 255, 0.95) 100%);
+    color: var(--primary-blue);
+    padding: 20px 30px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 20px;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+    z-index: 10;
 }
-.header img { width: 40px; border-radius: 50%; border: 2px solid #fff; }
-.header h3 { margin: 0; font-size: 1.1rem; }
 
+/* Header background accent */
+.header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--primary-blue), var(--accent-color));
+}
+
+.header img {
+    width: 50px;
+    height: 50px;
+    border-radius: var(--radius-avatar);
+    object-fit: contain;
+    border: 2px solid rgba(13, 110, 253, 0.1);
+    background: white;
+    padding: 5px;
+    box-shadow: 0 4px 12px rgba(0, 86, 179, 0.15);
+    transition: transform 0.3s ease;
+}
+
+.header img:hover {
+    transform: scale(1.05);
+}
+
+.header-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--primary-blue);
+    background: linear-gradient(135deg, var(--primary-blue), var(--accent-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.header-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+    font-weight: 500;
+}
+
+/* =========================================
+   4. CHAT BOX & MESSAGES - Enhanced with Avatars
+   ========================================= */
 .chat-box {
     flex: 1;
-    padding: 20px;
+    padding: 30px;
     overflow-y: auto;
-    background: #f9f9f9;
-}
-
-.message { display: flex; margin-bottom: 15px; }
-.message.user { justify-content: flex-end; }
-.message.bot { justify-content: flex-start; }
-
-.message .content {
-    max-width: 80%;
-    padding: 10px 15px;
-    border-radius: 15px;
-    font-size: 0.95rem;
-    line-height: 1.5;
-}
-
-.message.user .content {
-    background: #0d6efd;
-    color: white;
-    border-bottom-right-radius: 2px;
-}
-
-.message.bot .content {
-    background: #e4e6eb;
-    color: black;
-    border-bottom-left-radius: 2px;
-}
-.input-area {
-    padding: 15px;
-    background: white;
-    border-top: 1px solid #eee;
+    background: rgba(255, 255, 255, 0.5);
     display: flex;
-    gap: 10px;
-    align-items: center;
+    flex-direction: column;
+    gap: 25px;
+    scroll-behavior: smooth;
 }
 
-input {
-    flex: 1;
-    padding: 12px 15px;
-    border: 1px solid #ddd;
-    border-radius: 25px;
-    outline: none;
-    font-size: 1rem;
-    transition: 0.3s;
+/* Enhanced Scrollbar */
+.chat-box::-webkit-scrollbar {
+    width: 8px;
 }
-input:focus { border-color: #0d6efd; }
+.chat-box::-webkit-scrollbar-track {
+    background: rgba(241, 245, 249, 0.5);
+    border-radius: 10px;
+}
+.chat-box::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, var(--accent-color), var(--primary-blue));
+    border-radius: 10px;
+}
+.chat-box::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(to bottom, #0b5ed7, #004a9c);
+}
 
-/* Buttons */
-button {
-    border: none;
-    cursor: pointer;
-    transition: 0.2s;
+/* Message Wrapper with Avatar */
+.message {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    width: 100%;
+    animation: messageSlideIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.message.user {
+    flex-direction: row-reverse;
+}
+
+.message.bot {
+    flex-direction: row;
+}
+
+/* Avatar Styles */
+.avatar {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.send-btn {
-    width: 45px;
-    height: 45px;
+.avatar-inner {
+    width: 100%;
+    height: 100%;
     border-radius: 50%;
-    background: #0d6efd;
-    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 1.2rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
-.send-btn:hover { background: #0b5ed7; transform: scale(1.05); }
 
-/* Mic Button Styles */
+.avatar-inner:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.user-avatar {
+    background: linear-gradient(135deg, var(--user-color), #2563eb);
+    color: white;
+}
+
+.bot-avatar {
+    background: linear-gradient(135deg, var(--bot-color), #7c3aed);
+    color: white;
+}
+
+/* Message Bubble Content */
+.message .content {
+    max-width: 70%;
+    padding: 16px 20px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    position: relative;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* User Bubble Styles */
+.message.user .content {
+    background: linear-gradient(135deg, var(--user-color), #2563eb);
+    color: white;
+    border-radius: var(--radius-bubble) 4px var(--radius-bubble) var(--radius-bubble);
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Add subtle shine effect to user message */
+.message.user .content::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.message.user:hover .content::before {
+    left: 100%;
+}
+
+/* Bot Bubble Styles */
+.message.bot .content {
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--text-main);
+    border-radius: 4px var(--radius-bubble) var(--radius-bubble) var(--radius-bubble);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    backdrop-filter: blur(5px);
+    width: 100%;
+}
+
+/* Welcome message styling */
+.welcome-message .content {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(139, 92, 246, 0.05));
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-left: 4px solid var(--bot-color);
+}
+
+/* Markdown Content Styling inside Bot Messages */
+.message.bot .content ul, 
+.message.bot .content ol {
+    padding-left: 20px;
+    margin: 10px 0;
+}
+
+.message.bot .content p {
+    margin: 0 0 10px 0;
+}
+
+.message.bot .content p:last-child {
+    margin: 0;
+}
+
+.message.bot .content code {
+    background: rgba(226, 232, 240, 0.8);
+    padding: 3px 6px;
+    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+    color: #1e293b;
+}
+
+.message.bot .content pre {
+    background: rgba(30, 41, 59, 0.05);
+    padding: 12px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 10px 0;
+    border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.message.bot .content pre code {
+    background: none;
+    padding: 0;
+    border-radius: 0;
+}
+
+/* Keyframes for smooth entry */
+@keyframes messageSlideIn {
+    0% { 
+        opacity: 0; 
+        transform: translateY(15px) scale(0.95); 
+    }
+    100% { 
+        opacity: 1; 
+        transform: translateY(0) scale(1); 
+    }
+}
+
+/* =========================================
+   5. INPUT AREA - Enhanced
+   ========================================= */
+.input-area {
+    padding: 25px 30px;
+    background: rgba(255, 255, 255, 0.9);
+    border-top: 1px solid rgba(226, 232, 240, 0.8);
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    position: relative;
+    backdrop-filter: blur(10px);
+}
+
+.input-tools {
+    display: flex;
+    gap: 10px;
+}
+
+/* Enhanced Text Input */
+input {
+    flex: 1;
+    padding: 16px 24px;
+    border: 2px solid rgba(226, 232, 240, 0.8);
+    border-radius: 50px;
+    outline: none;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: rgba(248, 250, 252, 0.8);
+    color: var(--text-main);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+input:hover {
+    border-color: rgba(13, 110, 253, 0.3);
+    background: rgba(255, 255, 255, 0.9);
+}
+
+input:focus {
+    border-color: var(--accent-color);
+    background: white;
+    box-shadow: 
+        0 0 0 4px rgba(13, 110, 253, 0.15),
+        0 4px 20px rgba(13, 110, 253, 0.1);
+    transform: translateY(-1px);
+}
+
+input::placeholder {
+    color: #94a3b8;
+}
+
+input:disabled {
+    background-color: rgba(241, 245, 249, 0.8);
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+
+/* =========================================
+   6. BUTTONS & INTERACTIONS - Enhanced
+   ========================================= */
+button {
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+/* Enhanced Mic Button Style */
 .mic-btn {
-    width: 45px;
-    height: 45px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
-    background: #f1f3f5;
-    color: #0d6efd;
-    font-size: 1.2rem;
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-.mic-btn:hover { background: #e2e6ea; }
+.mic-btn:hover {
+    background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+    color: var(--text-main);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
 
-/* Hiệu ứng khi đang ghi âm */
+.mic-btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, rgba(255,255,255,0.3) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.mic-btn:hover::after {
+    opacity: 1;
+}
+
+/* Enhanced Recording Animation */
 .mic-btn.recording {
-    background: #dc3545;
+    background: linear-gradient(135deg, var(--danger-color), #dc2626) !important;
+    color: white !important;
+    animation: 
+        pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite,
+        glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+    70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+@keyframes glow {
+    from {
+        box-shadow: 
+            0 0 0 0 rgba(239, 68, 68, 0.7),
+            0 0 20px rgba(239, 68, 68, 0.5);
+    }
+    to {
+        box-shadow: 
+            0 0 0 12px rgba(239, 68, 68, 0),
+            0 0 30px rgba(239, 68, 68, 0.8);
+    }
+}
+
+/* Enhanced Enroll Button */
+#enroll-btn {
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0) !important;
+    border: 2px solid rgba(226, 232, 240, 0.8) !important;
+    color: var(--text-muted) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+#enroll-btn:hover {
+    border-color: var(--success-color) !important;
+    color: var(--success-color) !important;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05)) !important;
+    transform: translateY(-3px);
+}
+
+#enroll-btn.recording {
+    background: linear-gradient(135deg, var(--success-color), #0da271) !important;
+    border-color: var(--success-color) !important;
+    color: white !important;
+    animation: pulse-green 1.5s infinite;
+}
+
+@keyframes pulse-green {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+/* Enhanced Send Button */
+.send-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-color), #0b5ed7);
     color: white;
-    animation: pulse 1.5s infinite;
+    font-size: 1.1rem;
+    box-shadow: 0 6px 20px rgba(13, 110, 253, 0.3);
+}
+
+.send-btn:hover {
+    background: linear-gradient(135deg, #0b5ed7, #0a58ca);
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 8px 25px rgba(13, 110, 253, 0.4);
+}
+
+.send-btn:active {
+    transform: scale(0.95);
+}
+
+/* Add ripple effect to all buttons */
+button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.3s ease, height 0.3s ease;
+}
+
+button:active::before {
+    width: 100%;
+    height: 100%;
+}
+
+/* =========================================
+   7. LINK STYLING (Markdown)
+   ========================================= */
+.content a {
+    color: var(--accent-color);
+    text-decoration: none;
+    font-weight: 600;
+    border-bottom: 1px dotted var(--accent-color);
+    transition: all 0.2s ease;
+}
+
+.content a:hover {
+    border-bottom: 1px solid var(--accent-color);
+    color: #0b5ed7;
+}
+
+/* =========================================
+   8. LOADING INDICATOR - Enhanced
+   ========================================= */
+#loading-msg {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+#loading-msg .avatar-inner {
+    background: linear-gradient(135deg, #cbd5e1, #94a3b8);
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+#loading-msg .content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+#loading-msg .content::after {
+    content: '';
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--text-muted);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
 }
 
 @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
-    70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
 }
 
-/* Link Markdown */
-.content a { color: #0d6efd; text-decoration: none; font-weight: bold; }
-.content a:hover { text-decoration: underline; }
+/* =========================================
+   9. RESPONSIVE DESIGN (Mobile)
+   ========================================= */
+@media screen and (max-width: 768px) {
+    body {
+        align-items: flex-start;
+        padding: 10px;
+        background-attachment: scroll;
+    }
+    
+    body::before, body::after {
+        background-attachment: scroll;
+    }
+
+    .chat-container {
+        width: 100%;
+        height: calc(100vh - 20px);
+        max-width: none;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .header {
+        padding: 15px 20px;
+        gap: 15px;
+    }
+
+    .header img {
+        width: 40px;
+        height: 40px;
+    }
+
+    .header h3 {
+        font-size: 1.1rem;
+    }
+
+    .chat-box {
+        padding: 20px 15px;
+        gap: 20px;
+    }
+
+    .avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    .avatar-inner {
+        font-size: 1rem;
+    }
+
+    .message .content {
+        max-width: 75%;
+        padding: 14px 16px;
+        font-size: 0.9rem;
+    }
+
+    .input-area {
+        padding: 15px 20px;
+        gap: 10px;
+    }
+
+    .input-tools {
+        gap: 8px;
+    }
+
+    .mic-btn, .send-btn, #enroll-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 1rem;
+    }
+
+    input {
+        padding: 12px 18px;
+        font-size: 0.95rem;
+    }
+}
+
+/* Tablet adjustments */
+@media screen and (min-width: 769px) and (max-width: 1024px) {
+    .chat-container {
+        max-width: 90%;
+        height: 88vh;
+    }
+}
+
+/* Large screen adjustments */
+@media screen and (min-width: 1200px) {
+    .chat-container {
+        max-width: 900px;
+        height: 85vh;
+    }
+}
+
+/* Animation for container entrance */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.chat-container {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+/* Typing indicator for bot */
+.typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.typing-indicator .avatar-inner {
+    background: linear-gradient(135deg, var(--bot-color), #7c3aed);
+}
+
+.typing-indicator .content {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 12px 16px;
+    border-radius: 4px var(--radius-bubble) var(--radius-bubble) var(--radius-bubble);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    display: flex;
+    gap: 4px;
+}
+
+.typing-indicator span {
+    width: 8px;
+    height: 8px;
+    background: var(--text-muted);
+    border-radius: 50%;
+    animation: typing 1.4s infinite ease-in-out;
+}
+
+.typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+.typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes typing {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.6; }
+    40% { transform: scale(1); opacity: 1; }
+}

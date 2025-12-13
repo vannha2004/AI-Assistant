@@ -1,1 +1,8 @@
 venv/
+# Python cache
+__pycache__/
+*.pyc
+
+# Vector DB runtime files
+*.faiss
+*.pkl

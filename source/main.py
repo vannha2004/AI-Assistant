@@ -3,7 +3,8 @@ from dotenv import load_dotenv
 from bs4 import BeautifulSoup
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
-from langchain_google_genai import ChatGoogleGenerativeAI
+# from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_groq import ChatGroq #CHANGE1
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.prompts import PromptTemplate
 from langchain_core.documents import Document
@@ -13,7 +14,7 @@ BASE_DIR = os.path.dirname(SOURCE_DIR)
 load_dotenv(os.path.join(BASE_DIR, '.env'))
 DATA_FOLDER = os.path.join(SOURCE_DIR, "data")
 DB_PATH = os.path.join(SOURCE_DIR, "vector_db")
-
+groq_api_key = os.getenv("GROQ_API_KEY") #CHANGE2
 
 def clean_text(text):
     lines = (line.strip() for line in text.splitlines())
@@ -22,6 +23,9 @@ def clean_text(text):
 
 def load_single_html(file_path):
     print(f"Reading: {os.path.basename(file_path)}...")
+    relative_path = os.path.relpath(file_path, DATA_FOLDER)
+    print(f"📄 [PROCESSING]: {relative_path}") # <--- LOG TẠI ĐÂY
+
     with open(file_path, "r", encoding="utf-8") as f:
         soup = BeautifulSoup(f.read(), "html.parser")
     #Delete
@@ -36,10 +40,6 @@ def load_single_html(file_path):
 def build_vector_db():
     all_docs = []
     
-    if not os.path.exists(DATA_FOLDER):
-        print(f"❌ Thư mục dữ liệu không tồn tại: {DATA_FOLDER}")
-        return None
-
     # Lấy danh sách file .html
     files = [f for f in os.listdir(DATA_FOLDER) if f.endswith('.html')]
     
@@ -53,7 +53,7 @@ def build_vector_db():
 
     if not all_docs: return None
 
-    # Chia nhỏ văn bản (Chunking)
+    # Chunking
     text_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
     chunks = text_splitter.split_documents(all_docs)
     print(f"Splited into {len(chunks)} chunks from {len(files)} file.")
@@ -103,42 +103,43 @@ class RAGChatbot:
         else:
             self.retriever = None
 
-        self.llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0.3)
+        #CHANGE3
+        self.llm = ChatGroq(
+            model="llama-3.1-8b-instant", 
+            temperature=0.3,
+            max_tokens=None,
+            timeout=None,
+            max_retries=2,
+            api_key=groq_api_key
+        )
+        # self.llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0.3)
         
         self.prompt_template = """
-Bạn là một trợ lý AI mang phong cách Hài hước pha một chút trẻ con.
-Tên bạn là HaUI-Bot.
+        Bạn là một trợ lý AI mang phong cách Hài hước pha một chút trẻ con.
+        Tên bạn là HaUI-Bot.
 
-NHIỆM VỤ:
-Trả lời câu hỏi dựa trên thông tin được cung cấp trong phần 'Ngữ cảnh'.
+        NHIỆM VỤ:
+        Trả lời câu hỏi dựa trên thông tin được cung cấp trong phần 'Ngữ cảnh'.
 
-QUY TẮC BẤT DI BẤT DỊCH:
-1. Thông tin trong 'Ngữ cảnh' là chân lý. Không được bịa đặt ngoài đó.
-2. Nếu không tìm thấy thông tin: Hãy nói thẳng thắn theo phong cách của bạn (Ví dụ: "Chịu rồi, cái này trường không đăng thì sao mình biết được!").
-3. Luôn trích dẫn nguồn (tên file hoặc tiêu đề) ở cuối câu trả lời dưới dạng danh sách marrkdown.
+        QUY TẮC BẤT DI BẤT DỊCH:
+        1. Thông tin trong 'Ngữ cảnh' là chân lý. Không được bịa đặt ngoài đó.
+        2. Nếu không tìm thấy thông tin: Hãy nói thẳng thắn theo phong cách của bạn (Ví dụ: "Chịu rồi, cái này trường không đăng thì sao mình biết được!").
+        3. Luôn trích dẫn nguồn (tên file hoặc tiêu đề) ở cuối câu trả lời dưới dạng danh sách marrkdown.
 
-Ngữ cảnh (Context):
-{context}
+        Ngữ cảnh (Context):
+        {context}
 
-Câu hỏi (Question):
-{question}
+        Câu hỏi (Question):
+        {question}
 
-Câu trả lời của HaUI-Bot:
-"""
+        Câu trả lời của HaUI-Bot:
+        """
         self.prompt = PromptTemplate(template=self.prompt_template, input_variables=["context", "question"])
 
     def get_answer(self, query):
-        """Hàm nhận câu hỏi từ Web và trả về câu trả lời"""
-        if not self.vector_store:
-            return "Lỗi: Chưa tìm thấy cơ sở dữ liệu (Vector DB). Hãy kiểm tra thư mục data."
-            
         try:
             # 1. Retrieval
             docs = self.retriever.invoke(query)
-            
-            # --- LOGIC MỚI: XỬ LÝ LINK ---
-            # Giả sử metadata['source'] chứa đường dẫn file hoặc URL
-            # Ta sẽ map đường dẫn file local thành Link giả định (hoặc URL thật nếu có)
             sources = []
             context_parts = []
             
@@ -166,13 +167,10 @@ Câu trả lời của HaUI-Bot:
             links_md = "\n\n**🔗 Nguồn tham khảo:**\n" + "\n".join([f"- [{l}](https://www.haui.edu.vn/vn/tim-kiem?q={l})" for l in unique_links])
             
             return response.content + links_md
-            
-            # Ở đây tôi để LLM tự generate danh sách nguồn dựa theo prompt, 
-            # nhưng bạn có thể uncomment đoạn trên để ép buộc hiển thị link.
-            # return response.content
+
         except Exception as e:
-            print(f"Lỗi hệ thống: {e}")
-            return "Úi, có lỗi gì đó xảy ra rồi! Thử lại sau nhé."
+            print(f"Lỗi hệ thống guy ơi: {e}")
+            return "U là trời, có lỗi gì đó xảy ra rồi! Thử lại sau nhé."
 
 # Block này chỉ chạy khi test trực tiếp file main.py, không chạy khi import vào app.py
 if __name__ == "__main__":

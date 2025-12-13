@@ -3,31 +3,72 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HaUI Chatbot</title>
+    <meta name="description" content="HaUI Chatbot - Hỗ trợ sinh viên Đại học Công nghiệp Hà Nội">
+    <meta name="theme-color" content="#0056b3">
+    <title>HaUI Chatbot | Hỗ trợ sinh viên</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
     <div class="chat-container">
         <div class="header">
-            <img src="D:\HaUI\AI-Festival-2025\AI-Assistant\source\templates\haui_logo.png" alt="Logo">
-            <h3>Hỗ trợ sinh viên HaUI</h3>
+            <img src="/static/haui_logo.png" alt="HaUI Logo" loading="eager">
+            <div class="header-text">
+                <h3>Hỗ trợ sinh viên HaUI</h3>
+                <small class="header-subtitle">Chatbot Thông Minh</small>
+            </div>
         </div>
         
         <div class="chat-box" id="chat-box">
-            <div class="message bot">
-                <div class="content">Xin chào! Mình là AI của HaUI. Bạn cần giúp gì không?</div>
+            <div class="message bot welcome-message">
+                <div class="avatar">
+                    <div class="avatar-inner bot-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                </div>
+                <div class="content">
+                    <strong>Xin chào! 👋</strong> Tôi là Chatbot của nhóm Flop. 
+                    <br>Tôi có thể giúp bạn:
+                    <ul>
+                        <li>Trả lời câu hỏi về HaUI</li>
+                        <li>Hướng dẫn thủ tục hành chính</li>
+                        <li>Tư vấn học tập và đào tạo</li>
+                        <li>Thông tin về học bổng, hoạt động</li>
+                        <li>Và nhiều hơn nữa...</li>
+                    </ul>
+                    Hãy hỏi tôi bất cứ điều gì!
+                </div>
             </div>
         </div>
 
         <div class="input-area">
-            <button id="mic-btn" class="mic-btn" onmousedown="startRecording()" onmouseup="stopRecording()" onmouseleave="stopRecording()">
-                <i class="fas fa-microphone"></i>
-            </button>
+            <div class="input-tools">
+                <button id="mic-btn" class="mic-btn" 
+                        onmousedown="startRecording()" 
+                        onmouseup="stopRecording()" 
+                        onmouseleave="stopRecording()"
+                        title="Nhấn giữ để ghi âm">
+                    <i class="fas fa-microphone"></i>
+                </button>
+
+                <button id="enroll-btn" class="mic-btn" 
+                        onmousedown="startEnroll()" 
+                        onmouseup="stopEnroll()" 
+                        onmouseleave="stopEnroll()"
+                        title="Đăng ký giọng nói">
+                    <i class="fas fa-fingerprint"></i>
+                </button>
+            </div>
             
-            <input type="text" id="user-input" placeholder="Nhập câu hỏi..." onkeypress="handleEnter(event)">
+            <input type="text" 
+                   id="user-input" 
+                   placeholder="Nhập câu hỏi hoặc nhấn mic để nói..." 
+                   onkeypress="handleEnter(event)"
+                   autocomplete="off"
+                   aria-label="Nhập câu hỏi">
             
-            <button id="send-btn" class="send-btn" onclick="sendMessage()">
+            <button id="send-btn" class="send-btn" onclick="sendMessage()" title="Gửi tin nhắn">
                 <i class="fas fa-paper-plane"></i>
             </button>
         </div>
