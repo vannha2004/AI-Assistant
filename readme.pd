@@ -1,0 +1,222 @@
+# 🤖 WEB_CHAT_PROJECT - HaUI AI Assistant
+
+Dự án Trợ lý ảo AI tích hợp **RAG (Retrieval-Augmented Generation)** để trả lời thông tin trường học và **Voice AI** để xác thực người dùng và chuyển đổi giọng nói thành văn bản.
+
+## 🌟 Tính năng chính
+
+1.  **Chatbot thông minh (RAG):**
+    * Sử dụng **OpenAI GPT-4o-mini** kết hợp với **OpenAI Embeddings**.
+    * Trả lời câu hỏi dựa trên dữ liệu thực tế từ các file HTML trong thư mục `data/`.
+    * Trích dẫn nguồn tài liệu tham khảo chính xác.
+2.  **Xử lý giọng nói (Voice AI):**
+    * **Speaker Verification:** Xác thực danh tính người dùng qua giọng nói sử dụng model **ECAPA-TDNN** (SpeechBrain).
+    * **Speech-to-Text (STT):** Chuyển đổi giọng nói thành văn bản sử dụng model **Zipformer** (Sherpa-ONNX).
+3.  **Giao diện Web:**
+    * Xây dựng trên **Flask** (Python).
+    * Giao diện thân thiện, hỗ trợ upload file âm thanh và chat trực tiếp.
+
+---
+
+## 📂 Cấu trúc thư mục dự án
+
+```text
+WEB_CHAT_PROJECT/
+│
+├── app.py                  # [Server] File chạy chính của ứng dụng Flask
+├── .env                    # [Config] Chứa API Key (OPENAI_API_KEY)
+├── requirements.txt        # [Dependency] Danh sách các thư viện cần cài đặt
+├── README.md               # [Docs] Hướng dẫn sử dụng
+│
+├── source/                 # [Core] Mã nguồn xử lý logic AI
+│   ├── __init__.py         # File đánh dấu package Python
+│   ├── main.py             # Logic RAG Chatbot, xử lý Vector DB
+│   ├── speaker_verification.py # Module xác thực giọng nói
+│   ├── speech_engine.py    # Module Speech-to-Text
+│   ├── data/               # Chứa các file dữ liệu đầu vào (.html)
+│   ├── vector_db/          # (Tự sinh) Database Vector FAISS
+│   └── models/             # Chứa file model offline
+│       ├── ecapa/          # Model ECAPA-TDNN
+│       └── zipformer/      # Model Zipformer ONNX
+│
+├── static/                 # [Frontend] File tĩnh
+│   ├── style.css
+│   ├── script.js
+│   ├── back.jpg            # Ảnh nền
+│   └── haui_logo.png       # Logo trường
+│
+└── templates/              # [Frontend] HTML Render
+    └── index.html
+
+🛠 Yêu cầu hệ thống & Cài đặt
+1. Yêu cầu tiên quyết
+- Python: Phiên bản 3.11 (Khuyến nghị để tương thích tốt nhất với torch và sherpa-onnx).
+- FFmpeg: Cần cài đặt và thêm vào biến môi trường (PATH) để xử lý file âm thanh.
+- API Key: Tài khoản OpenAI có credit.
+2. Thiết lập môi trường ảo (Virtual Environment)
+- Mở Terminal (CMD/PowerShell/Terminal) tại thư mục gốc dự án:
+# Cài đặt virtualenv (nếu chưa có)
+pip install virtualenv
+
+# Tạo môi trường ảo tên là 'venv'
+python -m venv venv
+
+# Kích hoạt môi trường:
+# -> Trên Windows:
+venv\Scripts\activate
+# -> Trên macOS/Linux:
+source venv/bin/activate
+
+3. Cài đặt thư viện
+Tạo file requirements.txt với nội dung bên dưới (hoặc sử dụng file có sẵn), sau đó chạy lệnh cài đặt:
+pip install -r requirements.txt
+
+⚙️ Cấu hình Model & API
+1. Cấu hình OpenAI API
+Tạo file .env ngay tại thư mục gốc WEB_CHAT_PROJECT/ và thêm key của bạn:
+OPENAI_API_KEY=sk-proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+Chào bạn, đây là file README.md chi tiết và chuyên nghiệp dành cho dự án của bạn. File này bao gồm hướng dẫn cài đặt môi trường, cấu hình mô hình (AI models) và cách khởi chạy ứng dụng.
+
+Bạn hãy tạo một file tên là README.md tại thư mục gốc và dán nội dung sau vào:
+
+Markdown
+
+# 🤖 WEB_CHAT_PROJECT - HaUI AI Assistant
+
+Dự án Trợ lý ảo AI tích hợp **RAG (Retrieval-Augmented Generation)** để trả lời thông tin trường học và **Voice AI** để xác thực người dùng và chuyển đổi giọng nói thành văn bản.
+
+## 🌟 Tính năng chính
+
+1.  **Chatbot thông minh (RAG):**
+    * Sử dụng **OpenAI GPT-4o-mini** kết hợp với **OpenAI Embeddings**.
+    * Trả lời câu hỏi dựa trên dữ liệu thực tế từ các file HTML trong thư mục `data/`.
+    * Trích dẫn nguồn tài liệu tham khảo chính xác.
+2.  **Xử lý giọng nói (Voice AI):**
+    * **Speaker Verification:** Xác thực danh tính người dùng qua giọng nói sử dụng model **ECAPA-TDNN** (SpeechBrain).
+    * **Speech-to-Text (STT):** Chuyển đổi giọng nói thành văn bản sử dụng model **Zipformer** (Sherpa-ONNX).
+3.  **Giao diện Web:**
+    * Xây dựng trên **Flask** (Python).
+    * Giao diện thân thiện, hỗ trợ upload file âm thanh và chat trực tiếp.
+
+---
+
+## 📂 Cấu trúc thư mục dự án
+
+```text
+WEB_CHAT_PROJECT/
+│
+├── app.py                  # [Server] File chạy chính của ứng dụng Flask
+├── .env                    # [Config] Chứa API Key (OPENAI_API_KEY)
+├── requirements.txt        # [Dependency] Danh sách các thư viện cần cài đặt
+├── README.md               # [Docs] Hướng dẫn sử dụng
+│
+├── source/                 # [Core] Mã nguồn xử lý logic AI
+│   ├── __init__.py         # File đánh dấu package Python
+│   ├── main.py             # Logic RAG Chatbot, xử lý Vector DB
+│   ├── speaker_verification.py # Module xác thực giọng nói
+│   ├── speech_engine.py    # Module Speech-to-Text
+│   ├── data/               # Chứa các file dữ liệu đầu vào (.html)
+│   ├── vector_db/          # (Tự sinh) Database Vector FAISS
+│   └── models/             # Chứa file model offline
+│       ├── ecapa/          # Model ECAPA-TDNN
+│       └── zipformer/      # Model Zipformer ONNX
+│
+├── static/                 # [Frontend] File tĩnh
+│   ├── style.css
+│   ├── script.js
+│   ├── back.jpg            # Ảnh nền
+│   └── haui_logo.png       # Logo trường
+│
+└── templates/              # [Frontend] HTML Render
+    └── index.html
+🛠 Yêu cầu hệ thống & Cài đặt
+1. Yêu cầu tiên quyết
+Python: Phiên bản 3.11 (Khuyến nghị để tương thích tốt nhất với torch và sherpa-onnx).
+
+FFmpeg: Cần cài đặt và thêm vào biến môi trường (PATH) để xử lý file âm thanh.
+
+API Key: Tài khoản OpenAI có credit.
+
+2. Thiết lập môi trường ảo (Virtual Environment)
+Mở Terminal (CMD/PowerShell/Terminal) tại thư mục gốc dự án:
+
+Bash
+
+# Cài đặt virtualenv (nếu chưa có)
+pip install virtualenv
+
+# Tạo môi trường ảo tên là 'venv'
+python -m venv venv
+
+# Kích hoạt môi trường:
+# -> Trên Windows:
+venv\Scripts\activate
+# -> Trên macOS/Linux:
+source venv/bin/activate
+3. Cài đặt thư viện
+Tạo file requirements.txt với nội dung bên dưới (hoặc sử dụng file có sẵn), sau đó chạy lệnh cài đặt:
+
+Nội dung requirements.txt gợi ý:
+
+Plaintext
+
+Flask==3.0.0
+python-dotenv==1.0.0
+beautifulsoup4==4.12.2
+faiss-cpu==1.7.4
+langchain==0.1.0
+langchain-community==0.0.10
+langchain-openai==0.0.5
+openai==1.6.1
+torchaudio>=2.1.0
+torch>=2.1.0
+speechbrain==0.5.16
+sherpa-onnx==1.9.13
+numpy<2.0.0
+Lệnh cài đặt:
+
+Bash
+
+pip install -r requirements.txt
+⚙️ Cấu hình Model & API
+1. Cấu hình OpenAI API
+Tạo file .env ngay tại thư mục gốc WEB_CHAT_PROJECT/ và thêm key của bạn:
+
+Đoạn mã
+
+OPENAI_API_KEY=sk-proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+2. Tải Model Offline (Bắt buộc)
+Bạn cần tải các model về và đặt đúng vào thư mục source/models/:
+- ECAPA-TDNN (Cho Speaker Verification):
+- Tải từ HuggingFace: https://huggingface.co/speechbrain/spkrec-ecapa-voxceleb
+- Đặt các file (embedding_model.ckpt, hyperparams.yaml,...) vào: source/models/ecapa/
+- Zipformer (Cho Speech-to-Text):
+- Tải model ONNX (Ví dụ: sherpa-onnx-streaming-zipformer-en-2023-02-21 hoặc bản tiếng Việt tương ứng).
+- Đặt các file (tokens.txt, encoder-epoch-99-avg-1.onnx, decoder..., joiner...) vào: source/models/zipformer/
+
+
+🚀 Hướng dẫn chạy ứng dụng
+Bước 1: Đảm bảo cấu trúc thư mục đúng như trên và đã kích hoạt môi trường ảo (venv).
+
+Bước 2: Chạy Server Flask: python app.py
+Bước 3: Truy cập ứng dụng: Mở trình duyệt (Chrome/Edge) và vào địa chỉ: http://127.0.0.1:5000
+
+📚 Tài liệu tham khảo & Credits
+Dự án sử dụng các công nghệ và mô hình tiên tiến sau:
+
+LLM & RAG Engine:
+
+- ChatGPT (gpt-4o-mini): Mô hình ngôn ngữ lớn tối ưu chi phí và tốc độ của OpenAI.
+- OpenAI Embeddings (text-embedding-3-small): Mô hình vector hóa văn bản hiệu suất cao.
+- LangChain & FAISS: Framework quản lý luồng RAG và cơ sở dữ liệu Vector.
+
+Voice AI Core:
+- ECAPA-TDNN: Mô hình trích xuất đặc trưng giọng nói (Speaker Embedding) từ thư viện SpeechBrain (HuggingFace).
+- Zipformer (Transducer): Mô hình nhận dạng giọng nói (ASR) thế hệ mới, chạy nhanh trên CPU thông qua Sherpa-ONNX.
+
+⚠️ Khắc phục lỗi thường gặp
+- Lỗi "No module named source.main":
+-> Đảm bảo bạn đã tạo file __init__.py (có thể để trống) trong thư mục source/.
+- Lỗi FFmpeg/Audio:
+-> Cài đặt FFmpeg và restart máy. Trên Windows, đảm bảo đường dẫn thư mục bin của FFmpeg đã nằm trong System PATH.
+- Lỗi Symlink trên Windows:
+-> Code trong app.py đã có đoạn fix tự động. Nếu vẫn lỗi, hãy chạy CMD/Terminal dưới quyền Administrator (Run as Administrator).
